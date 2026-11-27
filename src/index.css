@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PH LAND FEST — a Hamrex Properties event
+   PH LAND FEST
    Structure borrowed from Handshake: near-black canvas, giant condensed
    caps, one big blurred glow, white rounded UI, one loud accent.
    The glow itself is the "Hamrex gradient", built from the Hamrex logo
@@ -447,6 +447,7 @@ select {
   padding: 12px;
   text-align: left;
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  margin-inline: auto;
 }
 .pick__tabs {
   display: grid;
@@ -539,46 +540,6 @@ select {
   color: var(--gold);
 }
 
-/* ---------- Marquee ---------- */
-.marquee-wrap {
-  overflow-x: clip;
-  padding-block: 20px;
-  margin-top: -26px;
-  position: relative;
-  z-index: 3;
-}
-.marquee {
-  background: var(--gold);
-  color: var(--ink);
-  overflow: hidden;
-  border-block: 2px solid var(--ink);
-  transform: rotate(-1.2deg) scale(1.03);
-}
-.marquee__track {
-  display: flex;
-  width: max-content;
-  /* motion is driven by GSAP so it can react to scroll velocity */
-  will-change: transform;
-}
-.marquee__item {
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  font-size: clamp(26px, 3.4vw, 44px);
-  padding: 14px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 28px;
-  padding-right: 28px;
-  white-space: nowrap;
-}
-.marquee__item i {
-  width: 14px;
-  height: 14px;
-  background: var(--ink);
-  border-radius: 3px;
-  rotate: 45deg;
-}
-
 /* ---------- Sections ---------- */
 .section {
   padding: clamp(64px, 9vw, 120px) 0;
@@ -591,6 +552,11 @@ select {
   margin-bottom: clamp(32px, 5vw, 56px);
   max-width: 900px;
   align-items: flex-start;
+}
+.section__head--center {
+  align-items: center;
+  text-align: center;
+  margin-inline: auto;
 }
 .section__title {
   font-size: clamp(48px, 8.5vw, 120px);
@@ -1161,7 +1127,7 @@ fieldset.field {
   text-decoration: none;
   transition: transform 0.2s;
 }
-.parent:hover {
+a.parent:hover {
   transform: translateY(-3px);
 }
 .parent img {
@@ -1224,11 +1190,6 @@ fieldset.field {
   flex-wrap: wrap;
   gap: 8px 24px;
   justify-content: space-between;
-}
-
-/* Sticky mobile CTA */
-.dock {
-  display: none;
 }
 
 /* ---------- Reveal ---------- */
@@ -1438,27 +1399,6 @@ fieldset.field {
   .count__lab {
     font-size: 9px;
     letter-spacing: 0.1em;
-  }
-  .footer {
-    padding-bottom: 76px;
-  }
-  .dock {
-    display: flex;
-    position: fixed;
-    z-index: 40;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    gap: 8px;
-  }
-  .dock .btn {
-    flex: 1;
-    box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
-  }
-  .dock .btn--ghost {
-    background: var(--ink);
-    border-color: rgba(255, 255, 255, 0.3);
-    flex: 0 0 auto;
   }
 }
 

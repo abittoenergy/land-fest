@@ -47,7 +47,6 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
           const nav = $(".nav")[0];
           gsap.set($(".eyebrow")[0], { autoAlpha: 0, y: 16 });
           gsap.set($(".hero__sub"), { autoAlpha: 0, y: 24 });
-          gsap.set($(".pick"), { autoAlpha: 0, y: 60, scale: 0.96 });
           gsap.set($(".chips .chip"), { autoAlpha: 0, y: 20 });
 
           /* ------------------------------------------------------------
@@ -61,7 +60,6 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
             .from(glow, { autoAlpha: 0, scale: 1.45, duration: 2.4, ease: "power3.out" }, 0)
             .to($(".eyebrow")[0], { autoAlpha: 1, y: 0, duration: 0.9 }, 0.3)
             .to($(".hero__sub"), { autoAlpha: 1, y: 0, duration: 1 }, 1.0)
-            .to($(".pick"), { autoAlpha: 1, y: 0, scale: 1, duration: 1.2 }, 1.1)
             .to($(".chips .chip"), { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08 }, 1.5);
 
           // Headline: chars rise out of a mask. Wait for the webfont so line
@@ -185,37 +183,6 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
               ease: EASE_OUT,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
             });
-          });
-
-          /* ------------------------------------------------------------
-             5. Marquee: reacts to scroll speed and direction
-             ------------------------------------------------------------ */
-          const track = $(".marquee__track")[0];
-          const loop = gsap.to(track, { xPercent: -50, ease: "none", duration: 34, repeat: -1 });
-          ScrollTrigger.create({
-            start: 0,
-            end: "max",
-            onUpdate: (self) => {
-              const v = self.getVelocity();
-              loop.timeScale(self.direction * Math.min(1 + Math.abs(v) / 320, 8));
-              gsap.to(loop, { timeScale: 1, duration: 1.1, delay: 0.1, ease: "power2.out", overwrite: true });
-              gsap.to(track, {
-                skewX: gsap.utils.clamp(-14, 14, v / -260),
-                duration: 0.25,
-                overwrite: "auto",
-                onComplete: () => {
-                  gsap.to(track, { skewX: 0, duration: 0.9, ease: "power3.out", overwrite: "auto" });
-                },
-              });
-            },
-          });
-          gsap.from($(".marquee")[0], {
-            rotate: 3,
-            yPercent: 40,
-            autoAlpha: 0,
-            duration: 1.2,
-            ease: EASE_OUT,
-            scrollTrigger: { trigger: ".marquee-wrap", start: "top 95%", once: true },
           });
 
           /* ------------------------------------------------------------

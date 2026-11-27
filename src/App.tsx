@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Countdown } from "./components/Countdown";
 import { useFestAnimations } from "./hooks/useFestAnimations";
-import { RegisterForm, WHATSAPP, type Role } from "./components/RegisterForm";
+import { RegisterForm, type Role } from "./components/RegisterForm";
 import { Reveal } from "./components/Reveal";
 import {
   Arrow,
@@ -91,11 +91,9 @@ const FAQ = [
   ],
   [
     "Who is behind PH Land Fest?",
-    "PH Land Fest is a Hamrex Properties event. Visit hamrexproperties.org to learn more about the company.",
+    `PH Land Fest is put together by the PH Land Fest team. Call or WhatsApp ${PHONE_DISPLAY} if you have any questions.`,
   ],
 ] as const;
-
-const MARQUEE = ["Sell land", "Earn more", "Buy land", "Win prizes", "16–17 Dec 2026", "Port Harcourt"];
 
 export default function App() {
   const [role, setRole] = useState<Role>("consultant");
@@ -183,39 +181,6 @@ export default function App() {
               prizes by purchasing it.
             </p>
 
-            <div className="pick">
-              <div className="pick__tabs" data-role={role} role="tablist" aria-label="Choose your path">
-                {(["consultant", "buyer"] as const).map((r) => (
-                  <button
-                    key={r}
-                    role="tab"
-                    id={`tab-${r}`}
-                    aria-selected={role === r}
-                    aria-controls="pick-panel"
-                    className="pick__tab"
-                    onClick={() => setRole(r)}
-                  >
-                    {r === "consultant" ? "I'm a consultant" : "I'm a buyer"}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="pick__panel pick__anim"
-                key={role}
-                id="pick-panel"
-                role="tabpanel"
-                aria-labelledby={`tab-${role}`}
-              >
-                <div>
-                  <h2 className="pick__big">{pivot.head}</h2>
-                  <p>{pivot.body}</p>
-                </div>
-                <button className="btn magnetic" onClick={() => goRegister(role)}>
-                  {pivot.cta} <Arrow />
-                </button>
-              </div>
-            </div>
-
             <div className="chips">
               <span className="chip">
                 <b>25%</b> commission
@@ -233,28 +198,57 @@ export default function App() {
           </div>
         </section>
 
-        {/* ---------- MARQUEE ---------- */}
-        <div className="marquee-wrap" aria-hidden>
-          <div className="marquee">
-            <div className="marquee__track">
-              {[0, 1].map((k) => (
-                <div className="marquee__item" key={k}>
-                  {[...MARQUEE, ...MARQUEE].map((t, i) => (
-                    <span key={i} style={{ display: "contents" }}>
-                      {t} <i />
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
         {/* ---------- COUNTDOWN ---------- */}
         <section className="section" style={{ paddingTop: 40 }}>
           <div className="container">
             <Reveal>
               <Countdown />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ---------- CHOOSE YOUR PATH ---------- */}
+        <section className="section" id="start" style={{ paddingTop: 20 }}>
+          <div className="container">
+            <Reveal className="section__head section__head--center">
+              <span className="eyebrow">Choose your path</span>
+              <h2 className="display section__title">
+                Selling or <span className="grad-text">buying?</span>
+              </h2>
+            </Reveal>
+            <Reveal>
+        <div className="pick">
+          <div className="pick__tabs" data-role={role} role="tablist" aria-label="Choose your path">
+            {(["consultant", "buyer"] as const).map((r) => (
+              <button
+                key={r}
+                role="tab"
+                id={`tab-${r}`}
+                aria-selected={role === r}
+                aria-controls="pick-panel"
+                className="pick__tab"
+                onClick={() => setRole(r)}
+              >
+                {r === "consultant" ? "I'm a consultant" : "I'm a buyer"}
+              </button>
+            ))}
+          </div>
+          <div
+            className="pick__panel pick__anim"
+            key={role}
+            id="pick-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${role}`}
+          >
+            <div>
+              <h2 className="pick__big">{pivot.head}</h2>
+              <p>{pivot.body}</p>
+            </div>
+            <button className="btn magnetic" onClick={() => goRegister(role)}>
+              {pivot.cta} <Arrow />
+            </button>
+          </div>
+        </div>
             </Reveal>
           </div>
         </section>
@@ -481,13 +475,13 @@ export default function App() {
       {/* ---------- FOOTER ---------- */}
       <footer className="footer">
         <div className="container footer__top">
-          <a className="parent" href="https://hamrexproperties.org" target="_blank" rel="noopener noreferrer">
-            <img src="/img/hamrex-logo.png" alt="Hamrex Properties" width="102" height="38" />
+          <div className="parent">
+            <img src="/img/landfest-logo.png" alt="" width="30" height="38" />
             <span>
-              <small>A subsidiary of</small>
-              <strong>hamrexproperties.org ↗</strong>
+              <small>Put together by</small>
+              <strong>the PH Land Fest team</strong>
             </span>
-          </a>
+          </div>
           <nav className="footer__links" aria-label="Footer">
             {NAV.map(([label, href]) => (
               <a key={href} href={href}>
@@ -502,21 +496,12 @@ export default function App() {
         </p>
         <div className="footer__legal">
           <div className="container">
-            <span>© 2026 PH Land Fest · A Hamrex Properties event</span>
+            <span>© 2026 PH Land Fest</span>
             <span>Opal Event Center, along NTA Road, Port Harcourt · {PHONE_DISPLAY}</span>
           </div>
         </div>
       </footer>
 
-      {/* Mobile quick actions */}
-      <div className="dock">
-        <a className="btn btn--gold" href="#register">
-          Register
-        </a>
-        <a className="btn btn--ghost" href={`https://wa.me/${WHATSAPP}`} aria-label="WhatsApp us">
-          WhatsApp
-        </a>
-      </div>
     </div>
   );
 }
