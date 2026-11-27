@@ -50,7 +50,10 @@ export function Countdown() {
       <div className="count" role="timer" aria-label={`${d} days ${h} hours until the Fest`}>
         {cells.map(([n, label]) => (
           <div className="count__cell" key={label}>
-            <span className="count__num">{n}</span>
+            {/* keyed on the value so each change replays the CSS "tick" roll-in */}
+            <span className="count__num" key={n}>
+              {n}
+            </span>
             <span className="count__lab">{label}</span>
           </div>
         ))}

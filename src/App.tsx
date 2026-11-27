@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Countdown } from "./components/Countdown";
+import { useFestAnimations } from "./hooks/useFestAnimations";
 import { RegisterForm, WHATSAPP, type Role } from "./components/RegisterForm";
 import { Reveal } from "./components/Reveal";
 import {
@@ -100,6 +101,8 @@ export default function App() {
   const [role, setRole] = useState<Role>("consultant");
   const [menu, setMenu] = useState(false);
   const pivot = PIVOT[role];
+  const root = useRef<HTMLDivElement>(null);
+  useFestAnimations(root);
 
   const goRegister = (r: Role) => {
     setRole(r);
@@ -107,7 +110,8 @@ export default function App() {
   };
 
   return (
-    <>
+    <div ref={root}>
+      <div className="progress" aria-hidden />
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -129,7 +133,7 @@ export default function App() {
           <a className="btn btn--outline" href={`tel:${PHONE_TEL}`}>
             Call us
           </a>
-          <a className="btn" href="#register">
+          <a className="btn magnetic" href="#register">
             Register
           </a>
         </div>
@@ -180,7 +184,7 @@ export default function App() {
             </p>
 
             <div className="pick">
-              <div className="pick__tabs" role="tablist" aria-label="Choose your path">
+              <div className="pick__tabs" data-role={role} role="tablist" aria-label="Choose your path">
                 {(["consultant", "buyer"] as const).map((r) => (
                   <button
                     key={r}
@@ -206,7 +210,7 @@ export default function App() {
                   <h2 className="pick__big">{pivot.head}</h2>
                   <p>{pivot.body}</p>
                 </div>
-                <button className="btn" onClick={() => goRegister(role)}>
+                <button className="btn magnetic" onClick={() => goRegister(role)}>
                   {pivot.cta} <Arrow />
                 </button>
               </div>
@@ -287,7 +291,7 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <button className="btn btn--gold" onClick={() => goRegister("buyer")}>
+                <button className="btn btn--gold magnetic" onClick={() => goRegister("buyer")}>
                   Get in the running <Arrow />
                 </button>
               </Reveal>
@@ -307,10 +311,11 @@ export default function App() {
             </Reveal>
 
             <div className="who">
-              <Reveal className="card card--dark">
+              <Reveal className="card card--dark spot">
                 <span className="card__tag">For consultants</span>
                 <div className="display card__stat">
-                  25<small>%</small>
+                  <span data-count="25">25</span>
+                  <small>%</small>
                 </div>
                 <h3 className="display">Commission during the Fest</h3>
                 <ul>
@@ -324,15 +329,16 @@ export default function App() {
                     <Check /> Two days under one roof to meet and close with your clients
                   </li>
                 </ul>
-                <button className="btn btn--gold" onClick={() => goRegister("consultant")}>
+                <button className="btn btn--gold magnetic" onClick={() => goRegister("consultant")}>
                   Register as a consultant <Arrow />
                 </button>
               </Reveal>
 
-              <Reveal className="card card--light" delay={120}>
+              <Reveal className="card card--light spot" delay={120}>
                 <span className="card__tag">For buyers</span>
                 <div className="display card__stat">
-                  3<small>months</small>
+                  <span data-count="3">3</span>
+                  <small>months</small>
                 </div>
                 <h3 className="display">To pay. Zero interest.</h3>
                 <ul>
@@ -378,7 +384,7 @@ export default function App() {
         {/* ---------- VENUE ---------- */}
         <section className="section" id="venue" style={{ paddingTop: 20 }}>
           <div className="container">
-            <Reveal className="venue">
+            <Reveal className="venue spot">
               <div>
                 <span className="eyebrow">Save the dates</span>
                 <div className="display venue__big" style={{ marginTop: 20 }}>
@@ -511,6 +517,6 @@ export default function App() {
           WhatsApp
         </a>
       </div>
-    </>
+    </div>
   );
 }
