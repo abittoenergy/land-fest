@@ -2,34 +2,46 @@
    PH LAND FEST
    Structure borrowed from Handshake: near-black canvas, giant condensed
    caps, one big blurred glow, white rounded UI, one loud accent.
-   The glow itself is the "Hamrex gradient", built from the Hamrex logo
-   (navy + sky blue) and the Land Fest flyer (royal blue + cyan + gold confetti).
+   The glow itself is the Land Fest gradient: purple -> rose -> orange,
+   taken from the logo and flyers.
    ========================================================================== */
 
 :root {
-  /* Hamrex palette */
-  --ink: #050816;
-  --ink-2: #0a1030;
-  --navy: #1d3f9e; /* Hamrex logo, dark half */
-  --royal: #2330d6; /* flyer headline blue */
-  --sky: #1e9fdd; /* Hamrex logo, light half */
-  --cyan: #52d2ff; /* flyer "EARN MORE." glow */
-  --ice: #c9f1ff;
-  --gold: #ffc83d; /* flyer confetti — the loud accent */
-  --gold-2: #ffdb7a;
+  /* PH Land Fest palette: purple -> rose -> orange, from the logo and flyers */
+  --ink: #12031a; /* deep aubergine-black canvas */
+  --ink-2: #1e0a2b;
+  --plum-deep: #5c0a66; /* gradient rim */
+  --plum: #7d007c; /* logo "PORT HARCOURT" purple, text on light cards */
+  --purple: #b433b2; /* logo purple */
+  --orchid: #d063cc;
+  --rose: #cf4775;
+  --orange: #f2621c; /* gradient end, flyer confetti */
+  --peach: #ffa06a; /* labels on dark */
+  --blush: #f7e6f8; /* flyer lilac */
+  --accent: #ff7a2b; /* the loud accent: buttons, highlights */
+  --accent-2: #ffa25f;
   --white: #fff;
-  --mist: #f2f6ff;
+  --mist: #faf0fb;
   --line: rgba(255, 255, 255, 0.16);
 
-  /* The Hamrex gradient: navy rim -> royal -> sky -> cyan core */
-  --hamrex-glow: radial-gradient(
+  /* Festival gradient: purple -> rose -> orange (the flyer background) */
+  --fest-glow: radial-gradient(
     closest-side,
-    var(--cyan) 0%,
-    var(--sky) 38%,
-    var(--navy) 72%,
+    var(--accent) 0%,
+    var(--orange) 24%,
+    var(--purple) 58%,
+    var(--plum-deep) 82%,
     transparent 100%
   );
-  --hamrex-linear: linear-gradient(120deg, var(--navy) 0%, var(--sky) 55%, var(--cyan) 100%);
+  /* gentler version for cards that carry an orange button */
+  --fest-glow-soft: radial-gradient(
+    closest-side,
+    var(--rose) 0%,
+    var(--purple) 46%,
+    var(--plum-deep) 78%,
+    transparent 100%
+  );
+  --fest-linear: linear-gradient(120deg, var(--purple) 0%, var(--rose) 55%, var(--orange) 100%);
 
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
   --font-body: "Montserrat", system-ui, sans-serif;
@@ -80,7 +92,7 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -106,7 +118,7 @@ select {
   left: 12px;
   top: -60px;
   z-index: 100;
-  background: var(--gold);
+  background: var(--accent);
   color: var(--ink);
   padding: 10px 16px;
   border-radius: 10px;
@@ -145,13 +157,13 @@ select {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 0 rgba(255, 200, 61, 0.7);
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(255, 122, 43, 0.7);
   animation: pulse 2s infinite;
 }
 
 .grad-text {
-  background: linear-gradient(100deg, var(--cyan), var(--ice) 30%, var(--gold-2) 55%, var(--ice) 80%, var(--cyan));
+  background: linear-gradient(100deg, var(--peach), var(--blush) 30%, var(--accent-2) 55%, var(--blush) 80%, var(--peach));
   background-size: 220% 100%;
   animation: shimmer 7s ease-in-out infinite alternate;
   -webkit-background-clip: text;
@@ -194,14 +206,14 @@ select {
   background: var(--ink);
   color: var(--white);
 }
-.btn--gold {
-  --bg: var(--gold);
+.btn--accent {
+  --bg: var(--accent);
   --fg: var(--ink);
-  box-shadow: 0 10px 30px -8px rgba(255, 200, 61, 0.55);
+  box-shadow: 0 10px 30px -8px rgba(255, 122, 43, 0.55);
 }
-.btn--gold:hover {
-  background: var(--gold-2);
-  border-color: var(--gold-2);
+.btn--accent:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
 }
 .btn--ghost {
   --bg: transparent;
@@ -255,7 +267,7 @@ select {
   font-size: 20px;
   line-height: 1;
   letter-spacing: 0.02em;
-  color: var(--royal);
+  color: var(--plum);
 }
 .nav__links {
   display: flex;
@@ -342,7 +354,7 @@ select {
   align-items: center;
 }
 
-/* The Hamrex gradient mesh: drifting blurred blobs on near-black */
+/* The festival gradient mesh: drifting blurred blobs on near-black */
 .glow {
   position: absolute;
   inset: 0;
@@ -360,32 +372,33 @@ select {
   width: 80vmax;
   height: 80vmax;
   left: 50%;
-  top: 4%;
+  top: 12%;
   translate: -50% -25%;
   background: radial-gradient(
     closest-side,
-    rgba(150, 232, 255, 1) 0%,
-    rgba(82, 210, 255, 0.96) 22%,
-    rgba(30, 159, 221, 0.88) 46%,
-    rgba(29, 63, 158, 0.78) 68%,
+    rgba(255, 112, 36, 1) 0%,
+    rgba(246, 92, 48, 1) 22%,
+    rgba(222, 60, 112, 0.98) 44%,
+    rgba(186, 40, 178, 0.95) 66%,
+    rgba(112, 14, 128, 0.85) 84%,
     transparent 100%
   );
   animation: drift-a 16s ease-in-out infinite alternate;
 }
-.glow__blob--royal {
+.glow__blob--magenta {
   width: 52vmax;
   height: 52vmax;
   left: -16vmax;
   top: 30%;
-  background: radial-gradient(closest-side, rgba(35, 48, 214, 0.9), transparent 100%);
+  background: radial-gradient(closest-side, rgba(190, 40, 190, 1), transparent 100%);
   animation: drift-b 20s ease-in-out infinite alternate;
 }
-.glow__blob--gold {
+.glow__blob--orange {
   width: 30vmax;
   height: 30vmax;
   right: -8vmax;
   bottom: -6vmax;
-  background: radial-gradient(closest-side, rgba(255, 200, 61, 0.42), transparent 100%);
+  background: radial-gradient(closest-side, rgba(255, 122, 43, 0.42), transparent 100%);
   animation: drift-c 18s ease-in-out infinite alternate;
 }
 .glow__shade {
@@ -393,13 +406,13 @@ select {
   inset: 0;
   /* pulls the edges back to ink, like Handshake's vignette */
   background:
-    radial-gradient(120% 90% at 50% 38%, transparent 38%, rgba(5, 8, 22, 0.78) 100%),
+    radial-gradient(120% 90% at 50% 38%, transparent 42%, rgba(18, 3, 26, 0.7) 100%),
     linear-gradient(to bottom, transparent 70%, var(--ink) 100%);
 }
 .glow__grain {
   position: absolute;
   inset: 0;
-  opacity: 0.22;
+  opacity: 0.14;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
@@ -414,18 +427,18 @@ select {
 }
 .hero__title {
   font-size: clamp(60px, min(13vw, 21vh), 200px);
-  filter: drop-shadow(0 10px 50px rgba(5, 8, 22, 0.35));
+  filter: drop-shadow(0 10px 50px rgba(18, 3, 26, 0.35));
   visibility: hidden; /* revealed by GSAP once the webfont is split */
 }
 .hero__title .line {
   display: block;
 }
 .hero__title .line--2 {
-  color: var(--ice);
+  color: var(--blush);
 }
 /* gradient is applied per character so it survives SplitText */
 .hero__title .line--2 .ch {
-  background: linear-gradient(180deg, #fff 0%, var(--ice) 100%);
+  background: linear-gradient(180deg, #fff 0%, var(--blush) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -470,7 +483,7 @@ select {
   width: calc(50% - 9px);
   border-radius: 15px;
   background: var(--ink);
-  box-shadow: 0 8px 20px -8px rgba(5, 8, 22, 0.6);
+  box-shadow: 0 8px 20px -8px rgba(18, 3, 26, 0.6);
   transition: transform 0.55s cubic-bezier(0.65, 0, 0.15, 1);
 }
 .pick__tabs[data-role="buyer"]::before {
@@ -484,7 +497,7 @@ select {
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
-  color: #4a5478;
+  color: #6b5273;
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .pick__tab[aria-selected="true"] {
@@ -503,15 +516,15 @@ select {
   font-size: clamp(34px, 5vw, 56px);
   line-height: 0.98;
   margin: 0 0 10px;
-  color: var(--royal);
+  color: var(--plum);
 }
 .pick__big b {
-  color: var(--sky);
+  color: var(--purple);
   font-weight: 400;
 }
 .pick__panel p {
   margin: 0;
-  color: #3b4468;
+  color: #4b3354;
   max-width: 52ch;
 }
 .pick__panel .btn {
@@ -533,11 +546,11 @@ select {
   border-radius: 14px;
   font-weight: 600;
   font-size: 14px;
-  background: rgba(5, 8, 22, 0.28);
+  background: rgba(18, 3, 26, 0.28);
   backdrop-filter: blur(12px);
 }
 .chip b {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 /* ---------- Sections ---------- */
@@ -577,7 +590,7 @@ select {
   margin-inline: auto;
 }
 .count__cell {
-  background: linear-gradient(160deg, rgba(30, 159, 221, 0.28), rgba(29, 63, 158, 0.18));
+  background: linear-gradient(160deg, rgba(180, 51, 178, 0.3), rgba(92, 10, 102, 0.28));
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   padding: clamp(14px, 2.4vw, 26px) 8px;
@@ -597,7 +610,7 @@ select {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--cyan);
+  color: var(--peach);
 }
 .count-wrap {
   text-align: center;
@@ -614,7 +627,7 @@ select {
   font-family: var(--font-display);
   text-transform: uppercase;
   font-size: clamp(40px, 8vw, 90px);
-  color: var(--gold);
+  color: var(--accent);
 }
 
 /* Prizes */
@@ -638,7 +651,7 @@ select {
   position: absolute;
   inset: auto -20% -40% -20%;
   height: 80%;
-  background: radial-gradient(closest-side, rgba(82, 210, 255, 0.35), transparent);
+  background: radial-gradient(closest-side, rgba(208, 99, 204, 0.3), transparent);
 }
 .prizes__stage img {
   position: relative;
@@ -647,7 +660,7 @@ select {
   will-change: transform; /* floated + tilted by GSAP */
 }
 .prizes__list {
-  background: var(--hamrex-linear);
+  background: var(--fest-linear);
   border-radius: var(--r-lg);
   padding: clamp(22px, 3vw, 40px);
   display: flex;
@@ -663,7 +676,7 @@ select {
   height: 280px;
   right: -90px;
   top: -90px;
-  background: radial-gradient(closest-side, rgba(255, 200, 61, 0.7), transparent);
+  background: radial-gradient(closest-side, rgba(255, 122, 43, 0.7), transparent);
   filter: blur(8px);
 }
 .prizes__list h3 {
@@ -682,7 +695,7 @@ select {
   z-index: 1;
 }
 .prizes__list li {
-  background: rgba(5, 8, 22, 0.34);
+  background: rgba(18, 3, 26, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
   padding: 12px 14px;
@@ -697,7 +710,7 @@ select {
   width: 22px;
   height: 22px;
   flex: none;
-  color: var(--gold);
+  color: var(--accent);
 }
 .prizes__list .btn {
   margin-top: auto;
@@ -739,7 +752,7 @@ select {
   aspect-ratio: 1;
   left: -10%;
   bottom: -62%;
-  background: var(--hamrex-glow);
+  background: var(--fest-glow-soft);
   filter: blur(30px);
   opacity: 1;
   transition: transform 0.8s;
@@ -759,7 +772,7 @@ select {
   aspect-ratio: 1;
   right: -35%;
   top: -35%;
-  background: radial-gradient(closest-side, rgba(82, 210, 255, 0.5), transparent);
+  background: radial-gradient(closest-side, rgba(255, 160, 106, 0.4), transparent);
 }
 .card__tag {
   align-self: flex-start;
@@ -769,7 +782,7 @@ select {
   text-transform: uppercase;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--gold);
+  background: var(--accent);
   color: var(--ink);
 }
 .card__stat {
@@ -777,13 +790,13 @@ select {
   line-height: 0.82;
 }
 .card--dark .card__stat {
-  background: linear-gradient(180deg, #fff, var(--ice));
+  background: linear-gradient(180deg, #fff, var(--blush));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .card--light .card__stat {
-  color: var(--royal);
+  color: var(--plum);
 }
 .card__stat small {
   font-size: 0.34em;
@@ -817,11 +830,11 @@ select {
   border-radius: 50%;
 }
 .card--dark li svg {
-  background: var(--gold);
+  background: var(--accent);
   color: var(--ink);
 }
 .card--light li svg {
-  background: var(--royal);
+  background: var(--plum);
   color: var(--white);
 }
 .card .btn {
@@ -842,7 +855,7 @@ select {
   border-top: 2px solid var(--line);
   padding-top: 22px;
 }
-/* the Hamrex gradient draws itself across the rule as the step enters */
+/* the festival gradient draws itself across the rule as the step enters */
 .step::before {
   content: "";
   position: absolute;
@@ -850,7 +863,7 @@ select {
   right: 0;
   top: -2px;
   height: 2px;
-  background: var(--hamrex-linear);
+  background: var(--fest-linear);
   transform: scaleX(var(--p));
   transform-origin: left;
 }
@@ -858,7 +871,7 @@ select {
   font-family: var(--font-display);
   font-size: clamp(70px, 9vw, 120px);
   line-height: 1;
-  background: var(--hamrex-linear);
+  background: var(--fest-linear);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -891,7 +904,7 @@ select {
   position: absolute;
   z-index: -1;
   inset: -40% -20% -60% 20%;
-  background: var(--hamrex-glow);
+  background: var(--fest-glow);
   filter: blur(50px);
   opacity: 0.9;
 }
@@ -909,7 +922,7 @@ select {
   grid-template-columns: 48px 1fr;
   gap: 16px;
   align-items: center;
-  background: rgba(5, 8, 22, 0.5);
+  background: rgba(18, 3, 26, 0.5);
   border: 1px solid var(--line);
   backdrop-filter: blur(14px);
   border-radius: var(--r-md);
@@ -926,7 +939,7 @@ select {
   overflow-wrap: anywhere;
 }
 a.vrow:hover {
-  background: rgba(5, 8, 22, 0.7);
+  background: rgba(18, 3, 26, 0.7);
 }
 .vrow__ico {
   transition: transform 0.25s;
@@ -939,7 +952,7 @@ a.vrow:hover .vrow__ico {
   height: 48px;
   border-radius: 14px;
   background: var(--white);
-  color: var(--royal);
+  color: var(--plum);
   display: grid;
   place-items: center;
 }
@@ -953,7 +966,7 @@ a.vrow:hover .vrow__ico {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--cyan);
+  color: var(--peach);
 }
 .vrow strong {
   font-size: 17px;
@@ -997,7 +1010,7 @@ a.vrow:hover .vrow__ico {
 }
 .field input:focus,
 .field textarea:focus {
-  border-color: var(--sky);
+  border-color: var(--purple);
   background: var(--white);
 }
 .field textarea {
@@ -1038,16 +1051,16 @@ fieldset.field {
   transition: all 0.15s;
 }
 .seg input:checked + label {
-  background: var(--royal);
+  background: var(--plum);
   color: var(--white);
 }
 .seg input:focus-visible + label {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .form .note {
   font-size: 12px;
-  color: #5a6384;
+  color: #76607e;
   margin: 0;
   text-align: center;
 }
@@ -1078,8 +1091,8 @@ fieldset.field {
   transition: background 0.2s;
 }
 .faq details[open] {
-  background: rgba(30, 159, 221, 0.14);
-  border-color: rgba(82, 210, 255, 0.4);
+  background: rgba(180, 51, 178, 0.16);
+  border-color: rgba(208, 99, 204, 0.5);
 }
 .faq summary {
   list-style: none;
@@ -1101,7 +1114,7 @@ fieldset.field {
   font-weight: 500;
   font-size: 30px;
   line-height: 1;
-  color: var(--gold);
+  color: var(--accent);
   transition: transform 0.25s;
 }
 .faq details[open] summary::after {
@@ -1153,7 +1166,7 @@ a.parent:hover {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #5a6384;
+  color: #76607e;
   line-height: 1.2;
 }
 .parent strong {
@@ -1182,7 +1195,7 @@ a.parent:hover {
   text-align: center;
   white-space: nowrap;
   margin: 0;
-  background: linear-gradient(180deg, var(--cyan) 0%, var(--sky) 45%, var(--navy) 100%);
+  background: linear-gradient(100deg, var(--purple) 0%, var(--rose) 50%, var(--orange) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1218,7 +1231,7 @@ a.parent:hover {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--navy), var(--sky), var(--cyan), var(--gold));
+  background: linear-gradient(90deg, var(--plum-deep), var(--purple), var(--peach), var(--accent));
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
@@ -1241,7 +1254,7 @@ a.parent:hover {
   transition: opacity 0.4s;
 }
 .card--light.spot::after {
-  background: radial-gradient(480px circle at var(--mx) var(--my), rgba(30, 159, 221, 0.2), transparent 45%);
+  background: radial-gradient(480px circle at var(--mx) var(--my), rgba(180, 51, 178, 0.18), transparent 45%);
 }
 .spot:hover::after {
   opacity: 1;
@@ -1256,11 +1269,11 @@ a.parent:hover {
 }
 
 /* Soft sheen sweeping over the loudest buttons */
-.btn--gold {
+.btn--accent {
   position: relative;
   overflow: hidden;
 }
-.btn--gold::after {
+.btn--accent::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1293,10 +1306,10 @@ a.parent:hover {
 }
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 10px rgba(255, 200, 61, 0);
+    box-shadow: 0 0 0 10px rgba(255, 122, 43, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 200, 61, 0);
+    box-shadow: 0 0 0 0 rgba(255, 122, 43, 0);
   }
 }
 @keyframes shimmer {
@@ -1439,7 +1452,7 @@ a.parent:hover {
   }
 }
 
-/* ---------- Ambient Hamrex glow between sections ---------- */
+/* ---------- Ambient glow between sections ---------- */
 #who::before,
 #register::before,
 #faq::before {
@@ -1452,7 +1465,7 @@ a.parent:hover {
   border-radius: 50%;
   filter: blur(80px);
   opacity: 0.5;
-  background: radial-gradient(closest-side, rgba(30, 159, 221, 0.55), rgba(29, 63, 158, 0.3) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(180, 51, 178, 0.5), rgba(92, 10, 102, 0.4) 55%, transparent);
 }
 #who::before {
   left: -30vmax;

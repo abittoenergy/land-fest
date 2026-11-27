@@ -117,7 +117,7 @@ export default function App() {
       {/* ---------- NAV ---------- */}
       <header className="nav">
         <a className="nav__brand" href="#top" aria-label="PH Land Fest home">
-          <img src="/img/landfest-logo.png" alt="" width="34" height="44" />
+          <img src="/img/landfest-logo.png" alt="" width="30" height="44" />
           <span>PH Land Fest</span>
         </a>
         <nav className="nav__links" aria-label="Main">
@@ -159,9 +159,9 @@ export default function App() {
         {/* ---------- HERO ---------- */}
         <section className="hero" id="top">
           <div className="glow" aria-hidden>
-            <div className="glow__blob glow__blob--royal" />
+            <div className="glow__blob glow__blob--magenta" />
             <div className="glow__blob glow__blob--core" />
-            <div className="glow__blob glow__blob--gold" />
+            <div className="glow__blob glow__blob--orange" />
             <div className="glow__shade" />
             <div className="glow__grain" />
           </div>
@@ -172,8 +172,8 @@ export default function App() {
             </span>
 
             <h1 className="display hero__title">
-              <span className="line">Sell land.</span>
-              <span className="line line--2">Earn more.</span>
+              <span className="line">Sell land</span>
+              <span className="line line--2">Earn more</span>
             </h1>
 
             <p className="hero__sub">
@@ -217,38 +217,38 @@ export default function App() {
               </h2>
             </Reveal>
             <Reveal>
-        <div className="pick">
-          <div className="pick__tabs" data-role={role} role="tablist" aria-label="Choose your path">
-            {(["consultant", "buyer"] as const).map((r) => (
-              <button
-                key={r}
-                role="tab"
-                id={`tab-${r}`}
-                aria-selected={role === r}
-                aria-controls="pick-panel"
-                className="pick__tab"
-                onClick={() => setRole(r)}
-              >
-                {r === "consultant" ? "I'm a consultant" : "I'm a buyer"}
-              </button>
-            ))}
-          </div>
-          <div
-            className="pick__panel pick__anim"
-            key={role}
-            id="pick-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${role}`}
-          >
-            <div>
-              <h2 className="pick__big">{pivot.head}</h2>
-              <p>{pivot.body}</p>
-            </div>
-            <button className="btn magnetic" onClick={() => goRegister(role)}>
-              {pivot.cta} <Arrow />
-            </button>
-          </div>
-        </div>
+              <div className="pick">
+                <div className="pick__tabs" data-role={role} role="tablist" aria-label="Choose your path">
+                  {(["consultant", "buyer"] as const).map((r) => (
+                    <button
+                      key={r}
+                      role="tab"
+                      id={`tab-${r}`}
+                      aria-selected={role === r}
+                      aria-controls="pick-panel"
+                      className="pick__tab"
+                      onClick={() => setRole(r)}
+                    >
+                      {r === "consultant" ? "I'm a consultant" : "I'm a buyer"}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="pick__panel pick__anim"
+                  key={role}
+                  id="pick-panel"
+                  role="tabpanel"
+                  aria-labelledby={`tab-${role}`}
+                >
+                  <div>
+                    <h2 className="pick__big">{pivot.head}</h2>
+                    <p>{pivot.body}</p>
+                  </div>
+                  <button className="btn magnetic" onClick={() => goRegister(role)}>
+                    {pivot.cta} <Arrow />
+                  </button>
+                </div>
+              </div>
             </Reveal>
           </div>
         </section>
@@ -285,7 +285,7 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <button className="btn btn--gold magnetic" onClick={() => goRegister("buyer")}>
+                <button className="btn btn--accent magnetic" onClick={() => goRegister("buyer")}>
                   Get in the running <Arrow />
                 </button>
               </Reveal>
@@ -323,7 +323,7 @@ export default function App() {
                     <Check /> Two days under one roof to meet and close with your clients
                   </li>
                 </ul>
-                <button className="btn btn--gold magnetic" onClick={() => goRegister("consultant")}>
+                <button className="btn btn--accent magnetic" onClick={() => goRegister("consultant")}>
                   Register as a consultant <Arrow />
                 </button>
               </Reveal>
@@ -476,7 +476,7 @@ export default function App() {
       <footer className="footer">
         <div className="container footer__top">
           <div className="parent">
-            <img src="/img/landfest-logo.png" alt="" width="30" height="38" />
+            <img src="/img/landfest-logo.png" alt="" width="26" height="38" />
             <span>
               <small>Put together by</small>
               <strong>the PH Land Fest team</strong>

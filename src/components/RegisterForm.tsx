@@ -93,7 +93,7 @@ export function RegisterForm({ role, onRole }: Props) {
         <textarea id="f-note" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
 
-      <button type="submit" className="btn btn--gold btn--block">
+      <button type="submit" className="btn btn--accent btn--block">
         <WhatsApp /> Register on WhatsApp
       </button>
       <p className="note">This opens WhatsApp with your details filled in, so our team can confirm your spot.</p>
