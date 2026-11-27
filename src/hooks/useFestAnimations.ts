@@ -283,14 +283,23 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
             });
           });
 
-          gsap.from($(".vrow"), {
-            autoAlpha: 0,
-            x: 60,
-            duration: 1,
-            ease: EASE_OUT,
-            stagger: 0.12,
-            scrollTrigger: { trigger: ".venue", start: "top 65%", once: true },
-          });
+          // Explicit start/end values + clearProps so nothing can get stuck
+          // mid-slide. Narrow screens rise instead of sliding sideways.
+          const narrow = window.matchMedia("(max-width: 700px)").matches;
+          gsap.fromTo(
+            $(".vrow"),
+            { autoAlpha: 0, x: narrow ? 0 : 60, y: narrow ? 28 : 0 },
+            {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              duration: 1,
+              ease: EASE_OUT,
+              stagger: 0.12,
+              clearProps: "transform",
+              scrollTrigger: { trigger: ".venue", start: "top 65%", once: true },
+            },
+          );
           gsap.fromTo(
             $(".venue__big"),
             { yPercent: 12 },

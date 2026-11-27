@@ -915,11 +915,24 @@ select {
   border-radius: var(--r-md);
   padding: 16px 18px;
   text-decoration: none;
-  transition: transform 0.2s, background 0.2s;
+  /* no transform transition here: GSAP animates this element's transform */
+  transition: background 0.2s;
+  min-width: 0;
+}
+.vrow > div {
+  min-width: 0;
+}
+.vrow strong {
+  overflow-wrap: anywhere;
 }
 a.vrow:hover {
-  transform: translateX(6px);
   background: rgba(5, 8, 22, 0.7);
+}
+.vrow__ico {
+  transition: transform 0.25s;
+}
+a.vrow:hover .vrow__ico {
+  transform: scale(1.1) rotate(-6deg);
 }
 .vrow__ico {
   width: 48px;
