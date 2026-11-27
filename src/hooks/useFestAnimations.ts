@@ -169,7 +169,7 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
                 duration: 1.1,
                 ease: EASE_OUT,
                 stagger: 0.12,
-                overwrite: true,
+                overwrite: "auto", // `true` would also kill other tweens on the same element
                 onComplete: () => {
                   gsap.set(els, { clearProps: "transform" });
                 },
