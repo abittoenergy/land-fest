@@ -228,6 +228,12 @@ select {
   padding: 18px 24px;
   font-size: 17px;
 }
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 .btn svg {
   width: 18px;
   height: 18px;
@@ -1063,6 +1069,120 @@ fieldset.field {
   color: #76607e;
   margin: 0;
   text-align: center;
+}
+.form__warn {
+  background: #ffe8cc;
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4a2a12;
+}
+.form__warn strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.form__fail {
+  margin: 0;
+  color: #c4242d;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.consent {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 4px 12px;
+  align-items: start;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #3d2a44;
+}
+.consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--plum);
+}
+.consent label {
+  cursor: pointer;
+}
+.consent .err {
+  grid-column: 2;
+}
+.consent--err input {
+  outline: 2px solid #c4242d;
+  outline-offset: 2px;
+}
+.form--done {
+  text-align: center;
+  gap: 16px;
+}
+.form--done h3 {
+  font-size: clamp(36px, 6vw, 56px);
+  color: var(--plum);
+}
+.form--done p {
+  margin: 0;
+  color: #3d2a44;
+}
+.share {
+  margin-top: 28px;
+  display: grid;
+  gap: 10px;
+}
+.share__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.copy__text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.copy__text small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.copy__text code {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--white);
+  word-break: break-all;
+}
+.copy__btn {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.page-register #register {
+  padding-top: 140px;
+  min-height: calc(100vh - 80px);
+}
+.page-register .progress {
+  display: none;
 }
 .reg__side .display {
   font-size: clamp(48px, 7vw, 100px);

@@ -40,60 +40,85 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
 
           const q = gsap.utils.selector(root);
           const $ = (sel: string) => q(sel) as HTMLElement[];
-
-          /* ------------------------------------------------------------
-             0. Hide hero pieces *before first paint* so there's no flash
-             ------------------------------------------------------------ */
           const nav = $(".nav")[0];
-          gsap.set($(".eyebrow")[0], { autoAlpha: 0, y: 16 });
-          gsap.set($(".hero__sub"), { autoAlpha: 0, y: 24 });
-          gsap.set($(".chips .chip"), { autoAlpha: 0, y: 20 });
+          const hero = $(".hero")[0];
+          const glow = $(".glow")[0];
 
           /* ------------------------------------------------------------
-             1. Hero intro
+             0–3. Hero intro + parallax (skipped on dedicated register pages)
              ------------------------------------------------------------ */
-          const glow = $(".glow")[0];
-          gsap.set(glow, { scale: 1.1 });
-          const intro = gsap.timeline({ defaults: { ease: EASE_OUT } });
-          intro
-            .from(nav, { yPercent: -160, autoAlpha: 0, duration: 1.1 }, 0.1)
-            .from(glow, { autoAlpha: 0, scale: 1.45, duration: 2.4, ease: "power3.out" }, 0)
-            .to($(".eyebrow")[0], { autoAlpha: 1, y: 0, duration: 0.9 }, 0.3)
-            .to($(".hero__sub"), { autoAlpha: 1, y: 0, duration: 1 }, 1.0)
-            .to($(".chips .chip"), { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08 }, 1.5);
+          if (hero && glow) {
+            gsap.set($(".hero .eyebrow")[0], { autoAlpha: 0, y: 16 });
+            gsap.set($(".hero__sub"), { autoAlpha: 0, y: 24 });
+            gsap.set($(".chips .chip"), { autoAlpha: 0, y: 20 });
+            gsap.set(glow, { scale: 1.1 });
+            const intro = gsap.timeline({ defaults: { ease: EASE_OUT } });
+            intro
+              .from(nav, { yPercent: -160, autoAlpha: 0, duration: 1.1 }, 0.1)
+              .from(glow, { autoAlpha: 0, scale: 1.45, duration: 2.4, ease: "power3.out" }, 0)
+              .to($(".hero .eyebrow")[0], { autoAlpha: 1, y: 0, duration: 0.9 }, 0.3)
+              .to($(".hero__sub"), { autoAlpha: 1, y: 0, duration: 1 }, 1.0)
+              .to($(".chips .chip"), { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08 }, 1.5);
 
-          // Headline: chars rise out of a mask. Wait for the webfont so line
-          // breaks are measured on real glyphs; the title stays hidden until then.
-          const title = $(".hero__title")[0];
-          let split: SplitText | undefined;
-          let disposed = false;
-          let played = false;
-          document.fonts.ready.then(() => {
-            if (disposed) return;
-            split = SplitText.create($(".hero__title .line"), {
-              type: "lines,chars",
-              mask: "lines",
-              charsClass: "ch",
-              autoSplit: true,
-              onSplit: (self) => {
-                gsap.set(title, { autoAlpha: 1 });
-                if (played) return; // don't replay when the width changes
-                played = true;
-                return gsap.from(self.chars, {
-                  yPercent: 118,
-                  rotate: 7,
-                  duration: 1.25,
-                  ease: EASE_OUT,
-                  stagger: { each: 0.035, from: "start" },
-                  delay: 0.2,
-                });
-              },
+            const title = $(".hero__title")[0];
+            let split: SplitText | undefined;
+            let disposed = false;
+            let played = false;
+            document.fonts.ready.then(() => {
+              if (disposed) return;
+              split = SplitText.create($(".hero__title .line"), {
+                type: "lines,chars",
+                mask: "lines",
+                charsClass: "ch",
+                autoSplit: true,
+                onSplit: (self) => {
+                  gsap.set(title, { autoAlpha: 1 });
+                  if (played) return;
+                  played = true;
+                  return gsap.from(self.chars, {
+                    yPercent: 118,
+                    rotate: 7,
+                    duration: 1.25,
+                    ease: EASE_OUT,
+                    stagger: { each: 0.035, from: "start" },
+                    delay: 0.2,
+                  });
+                },
+              });
             });
-          });
-          cleanups.push(() => {
-            disposed = true;
-            split?.revert();
-          });
+            cleanups.push(() => {
+              disposed = true;
+              split?.revert();
+            });
+
+            gsap.to($(".hero__inner"), {
+              yPercent: -8,
+              autoAlpha: 0.15,
+              ease: "none",
+              scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+            });
+            gsap.to(glow, {
+              yPercent: 18,
+              ease: "none",
+              scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+            });
+
+            if (fine) {
+              const gx = gsap.quickTo(glow, "x", { duration: 1.4, ease: "power3.out" });
+              const gy = gsap.quickTo(glow, "y", { duration: 1.4, ease: "power3.out" });
+              const tx = gsap.quickTo($(".hero__title")[0], "x", { duration: 1.1, ease: "power3.out" });
+              const ty = gsap.quickTo($(".hero__title")[0], "y", { duration: 1.1, ease: "power3.out" });
+              const onMove = (e: PointerEvent) => {
+                const nx = e.clientX / window.innerWidth - 0.5;
+                const ny = e.clientY / window.innerHeight - 0.5;
+                gx(nx * -60);
+                gy(ny * -40);
+                tx(nx * 14);
+                ty(ny * 10);
+              };
+              listen(hero, "pointermove", onMove);
+            }
+          }
 
           /* ------------------------------------------------------------
              2. Scroll progress bar + nav that tucks away while scrolling down
@@ -119,38 +144,6 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
               });
             },
           });
-
-          /* ------------------------------------------------------------
-             3. Hero parallax: glow drifts, content eases out on scroll
-             ------------------------------------------------------------ */
-          gsap.to($(".hero__inner"), {
-            yPercent: -8,
-            autoAlpha: 0.15,
-            ease: "none",
-            scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-          });
-          gsap.to(glow, {
-            yPercent: 18,
-            ease: "none",
-            scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-          });
-
-          if (fine) {
-            const hero = $(".hero")[0];
-            const gx = gsap.quickTo(glow, "x", { duration: 1.4, ease: "power3.out" });
-            const gy = gsap.quickTo(glow, "y", { duration: 1.4, ease: "power3.out" });
-            const tx = gsap.quickTo($(".hero__title")[0], "x", { duration: 1.1, ease: "power3.out" });
-            const ty = gsap.quickTo($(".hero__title")[0], "y", { duration: 1.1, ease: "power3.out" });
-            const onMove = (e: PointerEvent) => {
-              const nx = e.clientX / window.innerWidth - 0.5;
-              const ny = e.clientY / window.innerHeight - 0.5;
-              gx(nx * -60);
-              gy(ny * -40);
-              tx(nx * 14);
-              ty(ny * 10);
-            };
-            listen(hero, "pointermove", onMove);
-          }
 
           /* ------------------------------------------------------------
              4. Reveals (replaces the old IntersectionObserver)
@@ -242,14 +235,16 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
               listen(stage, "pointerleave", leave);
             }
           }
-          gsap.from($(".prizes__list li"), {
-            autoAlpha: 0,
-            x: 30,
-            duration: 0.8,
-            ease: EASE_OUT,
-            stagger: 0.07,
-            scrollTrigger: { trigger: ".prizes__list", start: "top 75%", once: true },
-          });
+          if ($(".prizes__list")[0]) {
+            gsap.from($(".prizes__list li"), {
+              autoAlpha: 0,
+              x: 30,
+              duration: 0.8,
+              ease: EASE_OUT,
+              stagger: 0.07,
+              scrollTrigger: { trigger: ".prizes__list", start: "top 75%", once: true },
+            });
+          }
 
           /* ------------------------------------------------------------
              8. Audience cards, steps, venue, FAQ
@@ -286,38 +281,42 @@ export function useFestAnimations(root: RefObject<HTMLElement | null>) {
           // Explicit start/end values + clearProps so nothing can get stuck
           // mid-slide. Narrow screens rise instead of sliding sideways.
           const narrow = window.matchMedia("(max-width: 700px)").matches;
-          gsap.fromTo(
-            $(".vrow"),
-            { autoAlpha: 0, x: narrow ? 0 : 60, y: narrow ? 28 : 0 },
-            {
-              autoAlpha: 1,
-              x: 0,
-              y: 0,
-              duration: 1,
-              ease: EASE_OUT,
-              stagger: 0.12,
-              clearProps: "transform",
-              scrollTrigger: { trigger: ".venue", start: "top 65%", once: true },
-            },
-          );
-          gsap.fromTo(
-            $(".venue__big"),
-            { yPercent: 12 },
-            {
-              yPercent: -10,
-              ease: "none",
-              scrollTrigger: { trigger: ".venue", start: "top bottom", end: "bottom top", scrub: true },
-            },
-          );
+          if ($(".venue")[0]) {
+            gsap.fromTo(
+              $(".vrow"),
+              { autoAlpha: 0, x: narrow ? 0 : 60, y: narrow ? 28 : 0 },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                duration: 1,
+                ease: EASE_OUT,
+                stagger: 0.12,
+                clearProps: "transform",
+                scrollTrigger: { trigger: ".venue", start: "top 65%", once: true },
+              },
+            );
+            gsap.fromTo(
+              $(".venue__big"),
+              { yPercent: 12 },
+              {
+                yPercent: -10,
+                ease: "none",
+                scrollTrigger: { trigger: ".venue", start: "top bottom", end: "bottom top", scrub: true },
+              },
+            );
+          }
 
-          gsap.from($(".faq details"), {
-            autoAlpha: 0,
-            y: 28,
-            duration: 0.9,
-            ease: EASE_OUT,
-            stagger: 0.09,
-            scrollTrigger: { trigger: ".faq", start: "top 85%", once: true },
-          });
+          if ($(".faq")[0]) {
+            gsap.from($(".faq details"), {
+              autoAlpha: 0,
+              y: 28,
+              duration: 0.9,
+              ease: EASE_OUT,
+              stagger: 0.09,
+              scrollTrigger: { trigger: ".faq", start: "top 85%", once: true },
+            });
+          }
 
           /* ------------------------------------------------------------
              9. Footer wordmark rises into place

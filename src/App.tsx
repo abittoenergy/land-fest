@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Countdown } from "./components/Countdown";
+import { CopyLink } from "./components/CopyLink";
 import { useFestAnimations } from "./hooks/useFestAnimations";
-import { RegisterForm, type Role } from "./components/RegisterForm";
+import { RegisterForm } from "./components/RegisterForm";
 import { Reveal } from "./components/Reveal";
+import { isRegisterPath, registerUrl, roleFromLocation, type Role } from "./config";
 import {
   Arrow,
   Bag,
@@ -66,7 +68,7 @@ const PRIZES = [
 ] as const;
 
 const STEPS = [
-  ["Register", "Tell us who you are, consultant or buyer, and we'll confirm your spot on WhatsApp."],
+  ["Register", "Tell us who you are, consultant or buyer. After you submit, you'll be asked to join our WhatsApp group — tap Join to confirm your spot."],
   ["Show up", "Join us at Opal Event Center, along NTA Road, on 16th or 17th December."],
   ["Sell or buy", "Consultants sell land and earn 25%. Buyers pick their land with a deposit and 3 months to pay."],
   ["Win", "Selling or buying during the Fest puts you in line for the prizes."],
@@ -96,11 +98,29 @@ const FAQ = [
 ] as const;
 
 export default function App() {
-  const [role, setRole] = useState<Role>("consultant");
+  const [role, setRole] = useState<Role>(() => roleFromLocation() ?? "consultant");
   const [menu, setMenu] = useState(false);
+  const [path, setPath] = useState(() => window.location.pathname);
+  const dedicated = isRegisterPath(path);
   const pivot = PIVOT[role];
   const root = useRef<HTMLDivElement>(null);
   useFestAnimations(root);
+
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", sync);
+    const fromUrl = roleFromLocation();
+    if (fromUrl) setRole(fromUrl);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  const setRoleAndUrl = (r: Role) => {
+    setRole(r);
+    if (isRegisterPath(window.location.pathname)) {
+      window.history.replaceState(null, "", `/${r}`);
+      setPath(`/${r}`);
+    }
+  };
 
   const goRegister = (r: Role) => {
     setRole(r);
@@ -108,7 +128,7 @@ export default function App() {
   };
 
   return (
-    <div ref={root}>
+    <div ref={root} className={dedicated ? "page-register" : undefined}>
       <div className="progress" aria-hidden />
       <a className="skip" href="#main">
         Skip to content
@@ -116,13 +136,13 @@ export default function App() {
 
       {/* ---------- NAV ---------- */}
       <header className="nav">
-        <a className="nav__brand" href="#top" aria-label="PH Land Fest home">
+        <a className="nav__brand" href="/" aria-label="PH Land Fest home">
           <img src="/img/landfest-logo.png" alt="" width="30" height="44" />
           <span>PH Land Fest</span>
         </a>
         <nav className="nav__links" aria-label="Main">
           {NAV.map(([label, href]) => (
-            <a key={href} href={href}>
+            <a key={href} href={`/${href}`}>
               {label}
             </a>
           ))}
@@ -131,7 +151,7 @@ export default function App() {
           <a className="btn btn--outline" href={`tel:${PHONE_TEL}`}>
             Call us
           </a>
-          <a className="btn magnetic" href="#register">
+          <a className="btn magnetic" href="/#register">
             Register
           </a>
         </div>
@@ -145,17 +165,19 @@ export default function App() {
         </button>
         <div className={`nav__sheet${menu ? " open" : ""}`} onClick={() => setMenu(false)}>
           {NAV.map(([label, href]) => (
-            <a key={href} href={href}>
+            <a key={href} href={`/${href}`}>
               {label}
             </a>
           ))}
-          <a className="btn" href="#register">
+          <a className="btn" href="/#register">
             Register
           </a>
         </div>
       </header>
 
       <main id="main">
+        {!dedicated && (
+          <>
         {/* ---------- HERO ---------- */}
         <section className="hero" id="top">
           <div className="glow" aria-hidden>
@@ -428,32 +450,44 @@ export default function App() {
             </Reveal>
           </div>
         </section>
+          </>
+        )}
 
         {/* ---------- REGISTER ---------- */}
         <section className="section" id="register">
           <div className="container reg">
             <Reveal className="reg__side">
-              <span className="eyebrow">Secure your spot</span>
+              <span className="eyebrow">{dedicated ? "Registration" : "Secure your spot"}</span>
               <h2 className="display" style={{ marginTop: 20 }}>
                 Get in. <span className="grad-text">Earn or win.</span>
               </h2>
               <p>
-                Tell us whether you're coming to sell or to buy. We'll confirm your registration on
-                WhatsApp.
+                Tell us whether you're coming to sell or to buy. After you submit, you'll be sent to
+                our WhatsApp group — tap Join or Accept so we can confirm your spot.
               </p>
+              <div className="share">
+                <p className="share__label">Copy these links</p>
+                <CopyLink url={registerUrl("consultant")} label="Consultant registration" />
+                <CopyLink url={registerUrl("buyer")} label="Buyer registration" />
+              </div>
               <div className="reg__contact">
+                {dedicated && (
+                  <a className="btn btn--ghost" href="/">
+                    Back to PH Land Fest
+                  </a>
+                )}
                 <a className="btn btn--ghost" href={`tel:${PHONE_TEL}`} style={{ justifySelf: "start" }}>
                   <Phone /> {PHONE_DISPLAY}
                 </a>
               </div>
             </Reveal>
             <Reveal delay={120}>
-              <RegisterForm role={role} onRole={setRole} />
+              <RegisterForm role={role} onRole={setRoleAndUrl} />
             </Reveal>
           </div>
         </section>
 
-        {/* ---------- FAQ ---------- */}
+        {!dedicated && (
         <section className="section" id="faq" style={{ paddingTop: 20 }}>
           <div className="container">
             <Reveal className="section__head">
@@ -470,6 +504,7 @@ export default function App() {
             </Reveal>
           </div>
         </section>
+        )}
       </main>
 
       {/* ---------- FOOTER ---------- */}
@@ -484,11 +519,11 @@ export default function App() {
           </div>
           <nav className="footer__links" aria-label="Footer">
             {NAV.map(([label, href]) => (
-              <a key={href} href={href}>
+              <a key={href} href={`/${href}`}>
                 {label}
               </a>
             ))}
-            <a href="#register">Register</a>
+            <a href="/#register">Register</a>
           </nav>
         </div>
         <p className="footer__word" aria-hidden>
