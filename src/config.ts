@@ -16,6 +16,11 @@ export function roleFromLocation(loc: Pick<Location, "pathname" | "search"> = wi
   return null;
 }
 
+export function isAdminPath(path: string) {
+  const p = path.replace(/\/+$/, "") || "/";
+  return p === "/admin" || p.startsWith("/admin/");
+}
+
 export function isRegisterPath(path: string) {
   const p = path.replace(/\/+$/, "") || "/";
   return (

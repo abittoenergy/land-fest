@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Countdown } from "./components/Countdown";
-import { CopyLink } from "./components/CopyLink";
 import { useFestAnimations } from "./hooks/useFestAnimations";
 import { RegisterForm } from "./components/RegisterForm";
 import { Reveal } from "./components/Reveal";
-import { isRegisterPath, registerUrl, roleFromLocation, type Role } from "./config";
+import { isRegisterPath, roleFromLocation, type Role } from "./config";
 import {
   Arrow,
   Bag,
@@ -68,7 +67,7 @@ const PRIZES = [
 ] as const;
 
 const STEPS = [
-  ["Register", "Tell us who you are, consultant or buyer. After you submit, you'll be asked to join our WhatsApp group — tap Join to confirm your spot."],
+  ["Register", "Tell us who you are, consultant or buyer, and we'll confirm your spot."],
   ["Show up", "Join us at Opal Event Center, along NTA Road, on 16th or 17th December."],
   ["Sell or buy", "Consultants sell land and earn 25%. Buyers pick their land with a deposit and 3 months to pay."],
   ["Win", "Selling or buying during the Fest puts you in line for the prizes."],
@@ -455,36 +454,35 @@ export default function App() {
 
         {/* ---------- REGISTER ---------- */}
         <section className="section" id="register">
-          <div className="container reg">
-            <Reveal className="reg__side">
-              <span className="eyebrow">{dedicated ? "Registration" : "Secure your spot"}</span>
-              <h2 className="display" style={{ marginTop: 20 }}>
-                Get in. <span className="grad-text">Earn or win.</span>
-              </h2>
-              <p>
-                Tell us whether you're coming to sell or to buy. After you submit, you'll be sent to
-                our WhatsApp group — tap Join or Accept so we can confirm your spot.
-              </p>
-              <div className="share">
-                <p className="share__label">Copy these links</p>
-                <CopyLink url={registerUrl("consultant")} label="Consultant registration" />
-                <CopyLink url={registerUrl("buyer")} label="Buyer registration" />
-              </div>
-              <div className="reg__contact">
-                {dedicated && (
-                  <a className="btn btn--ghost" href="/">
-                    Back to PH Land Fest
-                  </a>
-                )}
-                <a className="btn btn--ghost" href={`tel:${PHONE_TEL}`} style={{ justifySelf: "start" }}>
-                  <Phone /> {PHONE_DISPLAY}
-                </a>
-              </div>
-            </Reveal>
-            <Reveal delay={120}>
+          {dedicated ? (
+            <div className="container reg reg--solo">
+              <h1 className="display page-register__title">
+                Register as a {role === "consultant" ? "consultant" : "buyer"}
+              </h1>
               <RegisterForm role={role} onRole={setRoleAndUrl} />
-            </Reveal>
-          </div>
+              <a className="page-register__back" href="/">
+                Back to PH Land Fest
+              </a>
+            </div>
+          ) : (
+            <div className="container reg">
+              <Reveal className="reg__side">
+                <span className="eyebrow">Secure your spot</span>
+                <h2 className="display" style={{ marginTop: 20 }}>
+                  Get in. <span className="grad-text">Earn or win.</span>
+                </h2>
+                <p>Tell us whether you're coming to sell or to buy.</p>
+                <div className="reg__contact">
+                  <a className="btn btn--ghost" href={`tel:${PHONE_TEL}`} style={{ justifySelf: "start" }}>
+                    <Phone /> {PHONE_DISPLAY}
+                  </a>
+                </div>
+              </Reveal>
+              <Reveal delay={120}>
+                <RegisterForm role={role} onRole={setRoleAndUrl} />
+              </Reveal>
+            </div>
+          )}
         </section>
 
         {!dedicated && (
@@ -508,6 +506,7 @@ export default function App() {
       </main>
 
       {/* ---------- FOOTER ---------- */}
+      {!dedicated && (
       <footer className="footer">
         <div className="container footer__top">
           <div className="parent">
@@ -536,6 +535,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      )}
 
     </div>
   );

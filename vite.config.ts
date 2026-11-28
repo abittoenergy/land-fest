@@ -4,7 +4,9 @@ import { registerApi } from "./server/dev-api";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  if (env.MONGODB_URI) process.env.MONGODB_URI = env.MONGODB_URI;
+  for (const key of ["MONGODB_URI", "ADMIN_PASSWORD"] as const) {
+    if (env[key]) process.env[key] = env[key];
+  }
 
   return {
     plugins: [react(), registerApi()],

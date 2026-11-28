@@ -1,44 +1,56 @@
-import type { ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
-import { createRegistration, readJson, type Role } from "./registrations";
+import type { ApiResult } from "./dispatch";
+import { routeApi } from "./dispatch";
+import { readJson } from "./registrations";
 
-const ROUTES: Record<string, Role | undefined> = {
-  "/api/register": undefined,
-  "/api/register/consultant": "consultant",
-  "/api/register/buyer": "buyer",
-};
-
-function json(res: ServerResponse, status: number, body: unknown) {
-  res.statusCode = status;
-  if (status === 204) {
+function write(res: ServerResponse, result: ApiResult) {
+  if (result.cookies?.length) {
+    res.setHeader("Set-Cookie", result.cookies.length === 1 ? result.cookies[0]! : result.cookies);
+  }
+  res.statusCode = result.status;
+  if (result.status === 204) {
     res.end();
     return;
   }
   res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(body));
+  res.end(JSON.stringify(result.body));
 }
 
 const middleware: Connect.NextHandleFunction = async (req, res, next) => {
-  const url = (req.url ?? "").split("?")[0];
-  if (!(url in ROUTES)) {
+  const host = req.headers.host || "localhost";
+  const url = new URL(req.url || "/", `http://${host}`);
+  if (!url.pathname.startsWith("/api/")) {
     next();
     return;
   }
-  if (req.method === "OPTIONS") {
-    json(res, 204, null);
+
+  let body: unknown = {};
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    try {
+      body = await readJson(req);
+    } catch {
+      write(res, { status: 400, body: { error: "Invalid request." } });
+      return;
+    }
+  }
+
+  const nodeReq = req as IncomingMessage;
+  const result = await routeApi({
+    method: req.method || "GET",
+    path: url.pathname,
+    query: url.searchParams,
+    body,
+    cookieHeader: typeof req.headers.cookie === "string" ? req.headers.cookie : undefined,
+    forwardedProto: req.headers["x-forwarded-proto"],
+    ip: req.headers["x-forwarded-for"] || nodeReq.socket?.remoteAddress,
+  });
+
+  if (!result) {
+    next();
     return;
   }
-  if (req.method !== "POST") {
-    json(res, 405, { error: "Method not allowed" });
-    return;
-  }
-  try {
-    const body = await readJson(req);
-    const result = await createRegistration(body, ROUTES[url]);
-    json(res, result.ok ? 201 : result.status, result.ok ? { ok: true } : { error: result.error, fields: result.fields });
-  } catch {
-    json(res, 400, { error: "Invalid request." });
-  }
+  write(res, result);
 };
 
 function attach(server: ViteDevServer | PreviewServer) {

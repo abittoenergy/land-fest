@@ -101,3 +101,19 @@ export const Copy = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4 16V6a2 2 0 0 1 2-2h10" />
   </svg>
 );
+export const Search = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.5-3.5" />
+  </svg>
+);
+export const Download = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M12 4v12M7 12l5 5 5-5M5 20h14" />
+  </svg>
+);
+export const Trash = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M5 7h14M10 7V5h4v2M8 7l1 13h6l1-13" />
+  </svg>
+);

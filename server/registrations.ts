@@ -14,7 +14,7 @@ export type RegisterResult =
   | { ok: true; status: 201 }
   | { ok: false; status: number; error: string; fields?: Record<string, string> };
 
-const COLLECTIONS: Record<Role, string> = {
+export const COLLECTIONS: Record<Role, string> = {
   consultant: "consultants",
   buyer: "buyers",
 };
@@ -42,7 +42,7 @@ function normalizeUri(uri: string) {
   return `${proto}${encodeURIComponent(decode(user))}:${encodeURIComponent(decode(pass))}@${rest}`;
 }
 
-async function db() {
+export async function getDb() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("Missing MONGODB_URI");
   if (!g.__lfestMongo) {
@@ -71,7 +71,7 @@ export async function createRegistration(body: RegisterBody, forcedRole?: Role):
   }
 
   try {
-    const database = await db();
+    const database = await getDb();
     await database.collection(COLLECTIONS[role as Role]).insertOne({
       name,
       email,
@@ -88,7 +88,7 @@ export async function createRegistration(body: RegisterBody, forcedRole?: Role):
   }
 }
 
-export function readJson(req: NodeJS.ReadableStream, max = 32_000): Promise<RegisterBody> {
+export function readJson(req: NodeJS.ReadableStream, max = 32_000): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -106,7 +106,7 @@ export function readJson(req: NodeJS.ReadableStream, max = 32_000): Promise<Regi
         return;
       }
       try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")) as RegisterBody);
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
       } catch {
         reject(new Error("invalid json"));
       }
