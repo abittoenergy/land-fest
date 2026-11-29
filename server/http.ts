@@ -1,5 +1,5 @@
-import type { ApiResult } from "./dispatch";
-import type { RegisterBody, Role } from "./registrations";
+import type { ApiResult } from "./dispatch.js";
+import type { RegisterBody, Role } from "./registrations.js";
 
 export type VercelReq = {
   method?: string;
@@ -43,7 +43,7 @@ export function vercelRegister(forced?: Role) {
       res.status(405).json({ error: "Method not allowed" });
       return;
     }
-    const { createRegistration } = await import("./registrations");
+    const { createRegistration } = await import("./registrations.js");
     const body = (req.body ?? {}) as RegisterBody;
     const result = await createRegistration(body, forced);
     if (result.ok) {

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
-import type { ApiResult } from "./dispatch";
-import { routeApi } from "./dispatch";
-import { readJson } from "./registrations";
+import type { ApiResult } from "./dispatch.js";
+import { routeApi } from "./dispatch.js";
+import { readJson } from "./registrations.js";
 
 function write(res: ServerResponse, result: ApiResult) {
   if (result.cookies?.length) {

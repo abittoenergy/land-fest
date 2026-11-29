@@ -1,6 +1,6 @@
 import type { Document, WithId } from "mongodb";
-import { getDb, loadDriver } from "./mongo";
-import { COLLECTIONS, type Role } from "./registrations";
+import { getDb, loadDriver } from "./mongo.js";
+import { COLLECTIONS, type Role } from "./registrations.js";
 
 export type RegistrationRow = {
   id: string;

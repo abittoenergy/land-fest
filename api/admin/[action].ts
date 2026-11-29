@@ -1,5 +1,5 @@
-import { send, wrap } from "../../server/http";
-import { routeApi } from "../../server/dispatch";
+import { send, wrap } from "../../server/http.js";
+import { routeApi } from "../../server/dispatch.js";
 
 function first(value: string | string[] | undefined) {
   if (Array.isArray(value)) return value[0];
