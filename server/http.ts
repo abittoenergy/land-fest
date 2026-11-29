@@ -1,13 +1,40 @@
-import { createRegistration, type RegisterBody, type Role } from "./registrations";
+import type { ApiResult } from "./dispatch";
+import type { RegisterBody, Role } from "./registrations";
 
-type VercelReq = { method?: string; body?: unknown };
-type VercelRes = {
-  status: (n: number) => VercelRes;
-  json: (b: unknown) => void;
+export type VercelReq = {
+  method?: string;
+  body?: unknown;
+  query?: Record<string, string | string[] | undefined>;
+  headers: Record<string, string | string[] | undefined>;
 };
 
-export function vercelRegister(forced?: Role) {
+export type VercelRes = {
+  setHeader: (name: string, value: string | string[]) => void;
+  status: (code: number) => { json: (body: unknown) => void };
+};
+
+export function send(res: VercelRes, result: ApiResult) {
+  if (result.cookies?.[0]) res.setHeader("Set-Cookie", result.cookies[0]);
+  res.status(result.status).json(result.body ?? {});
+}
+
+export function wrap(fn: (req: VercelReq, res: VercelRes) => Promise<void>) {
   return async function handler(req: VercelReq, res: VercelRes) {
+    try {
+      await fn(req, res);
+    } catch (err) {
+      console.error("api failed", err instanceof Error ? err.stack ?? err.message : err);
+      try {
+        res.status(500).json({ error: "Server error." });
+      } catch {
+        /* response already started */
+      }
+    }
+  };
+}
+
+export function vercelRegister(forced?: Role) {
+  return wrap(async function handler(req, res) {
     if (req.method === "OPTIONS") {
       res.status(204).json({});
       return;
@@ -16,6 +43,7 @@ export function vercelRegister(forced?: Role) {
       res.status(405).json({ error: "Method not allowed" });
       return;
     }
+    const { createRegistration } = await import("./registrations");
     const body = (req.body ?? {}) as RegisterBody;
     const result = await createRegistration(body, forced);
     if (result.ok) {
@@ -23,5 +51,5 @@ export function vercelRegister(forced?: Role) {
       return;
     }
     res.status(result.status).json({ error: result.error, fields: result.fields });
-  };
+  });
 }

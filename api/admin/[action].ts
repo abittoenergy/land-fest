@@ -1,23 +1,12 @@
+import { send, wrap } from "../../server/http";
 import { routeApi } from "../../server/dispatch";
-
-type VercelReq = {
-  method?: string;
-  body?: unknown;
-  query?: Record<string, string | string[] | undefined>;
-  headers: Record<string, string | string[] | undefined>;
-};
-
-type VercelRes = {
-  setHeader: (name: string, value: string | string[]) => void;
-  status: (code: number) => { json: (body: unknown) => void };
-};
 
 function first(value: string | string[] | undefined) {
   if (Array.isArray(value)) return value[0];
   return value;
 }
 
-export default async function handler(req: VercelReq, res: VercelRes) {
+export default wrap(async function handler(req, res) {
   const action = first(req.query?.action) ?? "";
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(req.query ?? {})) {
@@ -37,7 +26,5 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     ip: req.headers["x-forwarded-for"],
   });
 
-  const out = result ?? { status: 404, body: { error: "Not found" } };
-  if (out.cookies?.[0]) res.setHeader("Set-Cookie", out.cookies[0]);
-  res.status(out.status).json(out.body ?? {});
-}
+  send(res, result ?? { status: 404, body: { error: "Not found" } });
+});

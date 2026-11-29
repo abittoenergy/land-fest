@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { getDb } from "./mongo";
 
 export type Role = "consultant" | "buyer";
 
@@ -19,38 +19,9 @@ export const COLLECTIONS: Record<Role, string> = {
   buyer: "buyers",
 };
 
-const g = globalThis as typeof globalThis & {
-  __lfestMongo?: Promise<MongoClient>;
-};
-
 function asString(value: unknown, max: number) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
-}
-
-function normalizeUri(uri: string) {
-  const m = /^(mongodb(?:\+srv)?:\/\/)([^/@]+):([^/@]+)@(.+)$/.exec(uri);
-  if (!m) return uri;
-  const [, proto, user, pass, rest] = m;
-  const decode = (s: string) => {
-    try {
-      return decodeURIComponent(s);
-    } catch {
-      return s;
-    }
-  };
-  return `${proto}${encodeURIComponent(decode(user))}:${encodeURIComponent(decode(pass))}@${rest}`;
-}
-
-export async function getDb() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("Missing MONGODB_URI");
-  if (!g.__lfestMongo) {
-    const client = new MongoClient(normalizeUri(uri), { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 });
-    g.__lfestMongo = client.connect();
-  }
-  const client = await g.__lfestMongo;
-  return client.db();
 }
 
 export async function createRegistration(body: RegisterBody, forcedRole?: Role): Promise<RegisterResult> {

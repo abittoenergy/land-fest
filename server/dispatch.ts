@@ -1,6 +1,5 @@
-import { deleteRegistration, listRegistrations } from "./admin-data";
 import { isHttps, login, logout, readSession } from "./auth";
-import { createRegistration, type RegisterBody, type Role } from "./registrations";
+import type { RegisterBody, Role } from "./registrations";
 
 export type ApiResult = {
   status: number;
@@ -38,6 +37,7 @@ export async function routeApi(ctx: ApiCtx): Promise<ApiResult | null> {
     if (method === "OPTIONS") return { status: 204, body: {} };
     if (method !== "POST") return { status: 405, body: { error: "Method not allowed" } };
     const forced = path.endsWith("/consultant") ? "consultant" : path.endsWith("/buyer") ? "buyer" : undefined;
+    const { createRegistration } = await import("./registrations");
     const result = await createRegistration((ctx.body ?? {}) as RegisterBody, forced);
     if (result.ok) return { status: 201, body: { ok: true } };
     return { status: result.status, body: { error: result.error, fields: result.fields } };
@@ -74,6 +74,7 @@ export async function routeApi(ctx: ApiCtx): Promise<ApiResult | null> {
       const role = roleParam === "consultant" || roleParam === "buyer" ? roleParam : "all";
       const q = ctx.query.get("q") ?? "";
       try {
+        const { listRegistrations } = await import("./admin-data");
         const data = await listRegistrations(role, q);
         return { status: 200, body: { ok: true, ...data } };
       } catch (err) {
@@ -88,6 +89,7 @@ export async function routeApi(ctx: ApiCtx): Promise<ApiResult | null> {
       const id = typeof body.id === "string" ? body.id : "";
       if (!role || !id) return { status: 400, body: { error: "Missing registration." } };
       try {
+        const { deleteRegistration } = await import("./admin-data");
         const ok = await deleteRegistration(id, role);
         if (!ok) return { status: 404, body: { error: "Registration not found." } };
         return { status: 200, body: { ok: true } };

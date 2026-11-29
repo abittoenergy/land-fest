@@ -1,5 +1,6 @@
-import { ObjectId, type WithId, type Document } from "mongodb";
-import { COLLECTIONS, getDb, type Role } from "./registrations";
+import type { Document, WithId } from "mongodb";
+import { getDb, loadDriver } from "./mongo";
+import { COLLECTIONS, type Role } from "./registrations";
 
 export type RegistrationRow = {
   id: string;
@@ -59,6 +60,7 @@ export async function listRegistrations(role: "all" | Role, q: string) {
 }
 
 export async function deleteRegistration(id: string, role: Role) {
+  const { ObjectId } = await loadDriver();
   if (!ObjectId.isValid(id)) return false;
   const db = await getDb();
   const result = await db.collection(COLLECTIONS[role]).deleteOne({ _id: new ObjectId(id) });
