@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Role } from "../config";
 import { Copy, Download, Search, Trash, WhatsApp } from "../components/icons";
+import { adminFetch, setAdminToken } from "./session";
 
 type Row = {
   id: string;
@@ -75,6 +76,7 @@ export function Admin() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState("");
   const [pending, setPending] = useState("");
+  const sessionTick = useRef(0);
 
   useEffect(() => {
     const prev = document.title;
@@ -99,18 +101,16 @@ export function Admin() {
   }, [query]);
 
   useEffect(() => {
-    let gone = false;
-    fetch("/api/admin/session", { credentials: "include" })
+    const tick = ++sessionTick.current;
+    adminFetch("/api/admin/session")
       .then((res) => {
-        if (gone) return;
+        if (tick !== sessionTick.current) return;
         setGate(res.ok ? "ready" : "login");
       })
       .catch(() => {
-        if (!gone) setGate("login");
+        if (tick !== sessionTick.current) return;
+        setGate("login");
       });
-    return () => {
-      gone = true;
-    };
   }, []);
 
   useEffect(() => {
@@ -119,9 +119,10 @@ export function Admin() {
     setLoading(true);
     setLoadError("");
     const params = new URLSearchParams({ role: filter, q: debounced });
-    fetch(`/api/admin/registrations?${params}`, { credentials: "include", signal: ctrl.signal })
+    adminFetch(`/api/admin/registrations?${params}`, { signal: ctrl.signal })
       .then(async (res) => {
         if (res.status === 401) {
+          setAdminToken("");
           setGate("login");
           return;
         }
@@ -148,17 +149,18 @@ export function Admin() {
     setBusy(true);
     setLoginError("");
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await adminFetch("/api/admin/login", {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; token?: string };
       if (!res.ok) {
         setLoginError(data.error || "Could not sign in.");
         return;
       }
+      sessionTick.current += 1;
+      setAdminToken(data.token ?? "");
       setPassword("");
       setGate("ready");
     } catch {
@@ -169,7 +171,9 @@ export function Admin() {
   };
 
   const signOut = async () => {
-    await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+    sessionTick.current += 1;
+    await adminFetch("/api/admin/logout", { method: "POST" });
+    setAdminToken("");
     setRows([]);
     setGate("login");
   };
@@ -194,13 +198,13 @@ export function Admin() {
       setPending(row.id);
       return;
     }
-    const res = await fetch("/api/admin/registrations", {
+    const res = await adminFetch("/api/admin/registrations", {
       method: "DELETE",
-      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: row.id, role: row.role }),
     });
     if (res.status === 401) {
+      setAdminToken("");
       setGate("login");
       return;
     }

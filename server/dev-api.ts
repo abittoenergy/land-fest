@@ -42,6 +42,7 @@ const middleware: Connect.NextHandleFunction = async (req, res, next) => {
     query: url.searchParams,
     body,
     cookieHeader: typeof req.headers.cookie === "string" ? req.headers.cookie : undefined,
+    authorization: typeof req.headers.authorization === "string" ? req.headers.authorization : undefined,
     forwardedProto: req.headers["x-forwarded-proto"],
     ip: req.headers["x-forwarded-for"] || nodeReq.socket?.remoteAddress,
   });

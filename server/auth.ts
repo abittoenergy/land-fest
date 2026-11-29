@@ -60,8 +60,7 @@ export function isHttps(proto?: string | string[]) {
   return value === "https";
 }
 
-export function readSession(cookieHeader?: string) {
-  const token = parseCookies(cookieHeader)[COOKIE];
+export function verifyToken(token?: string) {
   if (!token || !process.env.ADMIN_PASSWORD) return false;
   const i = token.indexOf(".");
   if (i < 0) return false;
@@ -71,6 +70,11 @@ export function readSession(cookieHeader?: string) {
   if (!Number.isFinite(exp) || exp < Date.now()) return false;
   const expected = createHmac("sha256", secret()).update(payload).digest("hex");
   return equal(sig, expected);
+}
+
+export function readSession(cookieHeader?: string, authorization?: string) {
+  const bearer = authorization?.replace(/^Bearer\s+/i, "").trim();
+  return verifyToken(bearer) || verifyToken(parseCookies(cookieHeader)[COOKIE]);
 }
 
 export function throttle(ip: string) {
@@ -103,11 +107,11 @@ export function login(password: unknown, ip: string, secure: boolean) {
     return { status: 401 as const, body: { error: "Wrong password." } };
   }
   clearThrottle(ip);
-  const exp = Date.now() + WEEK * 1000;
+  const token = sign(Date.now() + WEEK * 1000);
   return {
     status: 200 as const,
-    body: { ok: true },
-    cookies: [cookieHeader(sign(exp), WEEK, secure)],
+    body: { ok: true, token },
+    cookies: [cookieHeader(token, WEEK, secure)],
   };
 }
 

@@ -14,6 +14,7 @@ export type ApiCtx = {
   query: URLSearchParams;
   body: unknown;
   cookieHeader?: string;
+  authorization?: string;
   forwardedProto?: string | string[];
   ip?: string | string[];
 };
@@ -31,7 +32,7 @@ export async function routeApi(ctx: ApiCtx): Promise<ApiResult | null> {
   const method = ctx.method.toUpperCase();
   const path = ctx.path.replace(/\/+$/, "") || "/";
   const secure = isHttps(ctx.forwardedProto);
-  const authed = readSession(ctx.cookieHeader);
+  const authed = readSession(ctx.cookieHeader, ctx.authorization);
 
   if (path === "/api/register" || path === "/api/register/consultant" || path === "/api/register/buyer") {
     if (method === "OPTIONS") return { status: 204, body: {} };

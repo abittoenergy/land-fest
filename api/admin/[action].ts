@@ -31,12 +31,13 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     path: `/api/admin/${action}`,
     query,
     body: req.body ?? {},
-    cookieHeader: first(req.headers.cookie),
+    cookieHeader: first(req.headers.cookie) ?? first(req.headers.Cookie),
+    authorization: first(req.headers.authorization) ?? first(req.headers.Authorization),
     forwardedProto: req.headers["x-forwarded-proto"],
     ip: req.headers["x-forwarded-for"],
   });
 
   const out = result ?? { status: 404, body: { error: "Not found" } };
-  if (out.cookies?.length) res.setHeader("Set-Cookie", out.cookies);
+  if (out.cookies?.[0]) res.setHeader("Set-Cookie", out.cookies[0]);
   res.status(out.status).json(out.body ?? {});
 }
